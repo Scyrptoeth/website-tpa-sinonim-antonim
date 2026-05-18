@@ -30,6 +30,11 @@ describe("TPA synonym-antonym content", () => {
       expect(group.senseBoundary.length).toBeGreaterThan(20);
       expect(group.senseBoundary.toLowerCase()).not.toContain("sense");
       expect(group.relatedTerms).toContain(group.answer);
+      expect(new Set(group.relatedTerms).size).toBe(group.relatedTerms.length);
+      expect(group.relatedTerms.length).toBeLessThanOrEqual(10);
+      if (group.type === "synonym") {
+        expect(group.relatedTerms.length).toBeGreaterThanOrEqual(5);
+      }
     }
   });
 

@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
+import Image from "next/image";
 import { type ComponentType, type ReactNode, useEffect, useMemo, useState } from "react";
 import {
   contentStats,
@@ -70,7 +71,19 @@ const relationInstruction: Record<RelationType, string> = {
   antonym: "Pilih kata yang paling berlawanan makna.",
 };
 
+const relationTypes: RelationType[] = ["synonym", "antonym"];
+
 const percent = (value: number, total: number) => Math.round((value / Math.max(total, 1)) * 100);
+
+function RelatedTermList({ terms, type }: { terms: string[]; type: RelationType }) {
+  return (
+    <ul className={`term-list ${type}`} aria-label="Daftar relasi kata">
+      {terms.slice(0, 10).map((term) => (
+        <li key={term}>{term}</li>
+      ))}
+    </ul>
+  );
+}
 
 const readProgress = (): ProgressState => {
   if (typeof window === "undefined") return emptyProgress;
@@ -169,15 +182,18 @@ function PackageRail({
   progress: ProgressState;
   onSelect: (slug: string) => void;
 }) {
+  const selectedPackage = packages.find((item) => item.slug === selectedSlug) ?? packages[0];
+  const selectedType = selectedPackage?.type ?? "synonym";
+  const filteredPackages = packages.filter((item) => item.type === selectedType);
   const selectedIndex = Math.max(
-    packages.findIndex((item) => item.slug === selectedSlug),
+    filteredPackages.findIndex((item) => item.slug === selectedSlug),
     0,
   );
   const [pageIndex, setPageIndex] = useState(() => Math.floor(selectedIndex / packagePageSize));
-  const pageCount = Math.max(Math.ceil(packages.length / packagePageSize), 1);
+  const pageCount = Math.max(Math.ceil(filteredPackages.length / packagePageSize), 1);
   const boundedPageIndex = Math.min(pageIndex, pageCount - 1);
   const pageStart = boundedPageIndex * packagePageSize;
-  const visiblePackages = packages.slice(pageStart, pageStart + packagePageSize);
+  const visiblePackages = filteredPackages.slice(pageStart, pageStart + packagePageSize);
 
   return (
     <aside className="package-rail" aria-label={label}>
@@ -187,8 +203,31 @@ function PackageRail({
           <strong>Pilih paket</strong>
         </div>
         <span className="mono-label">
-          {pageStart + 1}-{Math.min(pageStart + packagePageSize, packages.length)}
+          {pageStart + 1}-{Math.min(pageStart + packagePageSize, filteredPackages.length)}
         </span>
+      </div>
+
+      <div className="relation-switch" aria-label="Pilih jenis relasi">
+        {relationTypes.map((type) => {
+          const active = selectedType === type;
+          const firstPackage = packages.find((item) => item.type === type);
+          return (
+            <button
+              type="button"
+              key={type}
+              className={active ? "is-active" : ""}
+              aria-pressed={active}
+              onClick={() => {
+                if (!firstPackage) return;
+                setPageIndex(0);
+                onSelect(firstPackage.slug);
+                scrollToTop();
+              }}
+            >
+              {relationLabel[type]}
+            </button>
+          );
+        })}
       </div>
 
       <div className="rail-controls" aria-label="Navigasi rentang paket">
@@ -343,8 +382,10 @@ function SearchView() {
             </div>
             <dl>
               <div>
-                <dt>Jawaban</dt>
-                <dd>{item.answer}</dd>
+                <dt>Relasi</dt>
+                <dd>
+                  <RelatedTermList terms={item.relatedTerms} type={item.type} />
+                </dd>
               </div>
               <div>
                 <dt>Paket</dt>
@@ -380,20 +421,13 @@ function Materi({ progress }: { progress: ProgressState }) {
               <div>
                 <span className="mono-label">{String(item.order).padStart(3, "0")}</span>
                 <h3>{item.headword}</h3>
-                <p>{item.meaning}</p>
               </div>
               <dl>
                 <div>
                   <dt>Relasi</dt>
-                  <dd>{item.answer}</dd>
-                </div>
-                <div>
-                  <dt>Kelas kata</dt>
-                  <dd>{item.partOfSpeech}</dd>
-                </div>
-                <div>
-                  <dt>Jebakan</dt>
-                  <dd>{item.commonTrap}</dd>
+                  <dd>
+                    <RelatedTermList terms={item.relatedTerms} type={item.type} />
+                  </dd>
                 </div>
               </dl>
             </article>
@@ -459,8 +493,9 @@ function Flipcard({
                 <small>{current.partOfSpeech} - {current.difficulty}</small>
               </span>
               <span className="flip-face flip-back" aria-hidden={!flipped}>
-                <span className="mono-label">Jawaban</span>
-                <strong>{current.answer}</strong>
+                <span className="mono-label">Relasi makna</span>
+                <strong>{current.headword}</strong>
+                <RelatedTermList terms={current.relatedTerms} type={current.type} />
                 <small>{current.meaning}</small>
               </span>
             </button>
@@ -706,11 +741,15 @@ export function LearningApp() {
     <div className="app-shell">
       <aside className="main-sidebar" aria-label="Navigasi utama">
         <div className="brand-lockup">
-          <span className="brand-mark" aria-hidden="true">P</span>
-          <div>
-            <strong>Persiapantubel</strong>
-            <span>TPA Verbal</span>
-          </div>
+          <Image
+            src="/persiapantubel-logo.png"
+            alt="Persiapantubel"
+            width={188}
+            height={98}
+            priority
+            className="brand-logo"
+          />
+          <span className="sr-only">TPA Verbal</span>
         </div>
         <nav className="main-nav">
           {views.map((item) => {

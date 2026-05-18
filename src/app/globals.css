@@ -85,31 +85,13 @@ svg {
 }
 
 .brand-lockup {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.brand-mark {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 2px solid var(--ink);
-  background: var(--teal);
-  color: white;
-  font-family: var(--font-mono), monospace;
-  font-weight: 500;
-}
-
-.brand-lockup strong,
-.brand-lockup span {
   display: block;
 }
 
-.brand-lockup span {
-  color: var(--muted);
-  font-size: 0.88rem;
+.brand-logo {
+  display: block;
+  width: min(100%, 188px);
+  height: auto;
 }
 
 .main-nav {
@@ -209,6 +191,31 @@ svg {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.relation-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  padding: 6px;
+}
+
+.relation-switch button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.relation-switch button.is-active {
+  background: var(--ink);
+  color: white;
 }
 
 .stats-grid,
@@ -462,6 +469,33 @@ dd {
   font-weight: 700;
 }
 
+.term-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.term-list li {
+  min-width: 0;
+  border: 1px solid rgba(15, 106, 95, 0.24);
+  border-radius: 999px;
+  background: rgba(15, 106, 95, 0.1);
+  color: var(--teal-dark);
+  padding: 5px 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.term-list.antonym li {
+  border-color: rgba(201, 121, 43, 0.34);
+  background: var(--amber-soft);
+  color: #7c3f10;
+}
+
 .relation-pill,
 .status {
   display: inline-flex;
@@ -538,6 +572,11 @@ dd {
   color: var(--muted);
   text-align: center;
   line-height: 1.6;
+}
+
+.flip-face .term-list {
+  justify-content: center;
+  max-width: 620px;
 }
 
 .flip-back {
@@ -714,6 +753,10 @@ dd {
   .stat-topline {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .section-heading .relation-pill {
+    align-self: flex-start;
   }
 
   .primary-button,
